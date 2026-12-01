@@ -10,7 +10,7 @@ alter table public.bookings add column if not exists payment_method text;
 
 create table if not exists public.receipts (
   id uuid primary key default gen_random_uuid(),
-  booking_id uuid not null unique references public.bookings(id) on delete restrict,
+  booking_id bigint not null unique references public.bookings(id) on delete restrict,
   amount numeric(10,2) not null check (amount > 0),
   payment_method text not null check (payment_method in ('bit', 'bank', 'credit')),
   customer_email text,

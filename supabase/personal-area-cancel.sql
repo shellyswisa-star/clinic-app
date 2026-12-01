@@ -10,7 +10,10 @@
 alter table public.bookings
   add column if not exists cancel_requested_at timestamptz;
 
-create or replace function public.request_my_booking_cancel(p_booking_id uuid)
+-- bookings.id הוא bigint. גרסה קודמת של הפונקציה הוגדרה בטעות עם uuid ולכן נכשלה בקריאה.
+drop function if exists public.request_my_booking_cancel(uuid);
+
+create or replace function public.request_my_booking_cancel(p_booking_id bigint)
 returns public.bookings
 language plpgsql
 security definer
@@ -62,5 +65,5 @@ begin
 end;
 $$;
 
-revoke all on function public.request_my_booking_cancel(uuid) from public;
-grant execute on function public.request_my_booking_cancel(uuid) to authenticated;
+revoke all on function public.request_my_booking_cancel(bigint) from public;
+grant execute on function public.request_my_booking_cancel(bigint) to authenticated;

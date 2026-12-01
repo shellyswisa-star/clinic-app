@@ -10,6 +10,9 @@ export const SUMIT_AUTOMATIC_SEARCH = 0;
 
 export const RECEIPT_PAYMENT_METHODS = ['bit', 'bank', 'credit'];
 
+// עוסקת פטורה: אין מע"מ על המסמך. VATRate=0 מכריח זאת גם אם ברירת המחדל בחשבון Sumit שונה.
+export const VAT_EXEMPT_DEALER = true;
+
 export const PAYMENT_METHOD_LABELS = {
   bit: 'ביט',
   bank: 'העברה בנקאית',
@@ -82,6 +85,7 @@ export function buildPaymentEntry({ method, amount, paidAt, reference }) {
  * @param {string} p.description      — מה נמכר (תאריכים / מסלול)
  * @param {string} p.externalReference — למעקב בלבד, לא מנגנון אידמפוטנטיות
  * @param {boolean} [p.vatIncluded=true]
+ * @param {number} [p.vatRate]         — 0 לעוסק פטור (ברירת מחדל לפי VAT_EXEMPT_DEALER)
  */
 export function buildReceiptPayload({
   companyId,
@@ -95,6 +99,7 @@ export function buildReceiptPayload({
   description,
   externalReference,
   vatIncluded = true,
+  vatRate = VAT_EXEMPT_DEALER ? 0 : undefined,
 }) {
   const total = round2(amount);
   const email = customerEmail ? String(customerEmail).trim() : '';
@@ -130,5 +135,6 @@ export function buildReceiptPayload({
     ],
     Payments: [buildPaymentEntry({ method: paymentMethod, amount: total, paidAt, reference })],
     VATIncluded: vatIncluded,
+    ...(vatRate !== undefined ? { VATRate: vatRate } : {}),
   };
 }

@@ -49,6 +49,7 @@ describe('buildReceiptPayload', () => {
     expect(p.Payments[0].Amount).toBe(300);
     expect(p.Items[0]).toMatchObject({ Quantity: 1, UnitPrice: 300, TotalPrice: 300 });
     expect(p.VATIncluded).toBe(true);
+    expect(p.VATRate).toBe(0);
   });
 
   it('omits SendByEmail when no email was given', () => {
