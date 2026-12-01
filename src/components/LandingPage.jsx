@@ -63,7 +63,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
   return (
     <div dir="rtl" className="min-h-screen bg-[#fcf9f2] text-[#4a3e3d]" data-testid="landing-page">
       {/* Hero — composition אחת, תמונה full-bleed */}
-      <header className="relative min-h-[100svh] w-full overflow-hidden bg-[#2a1b18]">
+      <header className="relative h-[85svh] min-h-[420px] w-full overflow-hidden bg-[#2a1b18]">
         <img
           src={CLINIC_INFO.imageUrl}
           onError={(e) => {
@@ -98,7 +98,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
           </div>
         )}
 
-        <div className="relative z-10 min-h-[100svh] flex flex-col justify-end px-5 sm:px-10 pb-12 sm:pb-16 pt-24 max-w-3xl mr-auto ml-auto">
+        <div className="relative z-10 h-full flex flex-col justify-end px-5 sm:px-10 pb-12 sm:pb-16 pt-24 max-w-3xl mr-auto ml-auto">
           <h1 className="sr-only">{CLINIC_INFO.name}</h1>
           <p className="text-2xl sm:text-3xl font-extrabold text-white leading-snug max-w-xl">
             קליניקה נעימה בשקט של אביאל
@@ -113,7 +113,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-14">
+      <main className="max-w-2xl mx-auto px-5 sm:px-8 pt-8 pb-14 sm:pb-20 space-y-14">
         <Section title="מה כולל המרחב" delayClass="landing-section-d1">
           <p>
             מטבח סלון - ספה זוגית וכורסת מטפל/ת. חדר טיפולים נפרד עם מיטת טיפולים ושולחן עבודה.
