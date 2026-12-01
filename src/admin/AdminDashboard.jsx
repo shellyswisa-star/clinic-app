@@ -5,6 +5,11 @@ import { SHIFT_LABELS } from '../clinicConfig';
 import { mapAdminError, mapBookingError } from '../lib/bookingApi';
 import { isShiftTaken, validateAdminBookingEdit } from '../lib/bookingRules';
 import {
+  PAYMENT_METHOD_LABELS,
+  RECEIPT_ERROR_MESSAGES,
+  RECEIPT_PAYMENT_METHODS,
+} from '../lib/receiptPayload';
+import {
   PLAN_LABELS,
   findSeriesMembers,
   groupBookingsForList,
@@ -59,6 +64,10 @@ export default function AdminDashboard({ session, onLogout }) {
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [expandedSeries, setExpandedSeries] = useState(() => new Set());
+  const [receiptMethod, setReceiptMethod] = useState('bit');
+  const [receiptEmail, setReceiptEmail] = useState('');
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  const [receiptResult, setReceiptResult] = useState(null); // { bookingId, message, url }
 
   const fetchBookings = async ({ clearError = false } = {}) => {
     setLoading(true);
@@ -381,6 +390,49 @@ export default function AdminDashboard({ session, onLogout }) {
       await fetchBookings();
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleIssueReceipt = async () => {
+    if (!editForm.id || receiptBusy) return;
+    const bookingId = editForm.id;
+    setReceiptBusy(true);
+    setReceiptResult(null);
+    try {
+      const res = await fetch('/api/issue-receipt', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          bookingId,
+          paymentMethod: receiptMethod,
+          customerEmail: receiptEmail.trim() || null,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setReceiptResult({
+          bookingId,
+          message: RECEIPT_ERROR_MESSAGES[json.error] || json.message || 'ההפקה נכשלה. נסי שוב.',
+        });
+        return;
+      }
+      setReceiptResult({
+        bookingId,
+        message: json.alreadyIssued
+          ? 'קבלה כבר הופקה למועד הזה.'
+          : receiptEmail.trim()
+            ? 'הקבלה הופקה ונשלחה למייל.'
+            : 'הקבלה הופקה. אפשר לשלוח את הקישור ידנית.',
+        url: json.documentUrl || null,
+      });
+      await fetchBookings({ clearError: true });
+    } catch {
+      setReceiptResult({ bookingId, message: 'אין חיבור לשרת. נסי שוב.' });
+    } finally {
+      setReceiptBusy(false);
     }
   };
 
@@ -764,6 +816,51 @@ export default function AdminDashboard({ session, onLogout }) {
                       <option value="cancelled">בוטל</option>
                     </select>
                   </label>
+                </div>
+
+                <div className="space-y-2 bg-[#faf6ef] border border-[#e8dfd3] rounded-xl p-3">
+                  <p className="text-xs font-bold text-[#5c4a45]">הפקת קבלה (אחרי תשלום)</p>
+                  <div className="flex flex-wrap gap-2">
+                    {RECEIPT_PAYMENT_METHODS.map((method) => (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => setReceiptMethod(method)}
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer ${
+                          receiptMethod === method
+                            ? 'border-[#8c5e47] bg-[#8c5e47] text-white'
+                            : 'border-[#ebdcc4] bg-white text-[#5c4a45]'
+                        }`}
+                      >
+                        {PAYMENT_METHOD_LABELS[method]}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="email"
+                    value={receiptEmail}
+                    onChange={(e) => setReceiptEmail(e.target.value)}
+                    placeholder="אימייל לקבלה (אופציונלי)"
+                    className="w-full p-2 border border-[#cbd5e1] rounded-lg text-xs bg-white text-[#4a3e3d]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleIssueReceipt}
+                    disabled={receiptBusy || editForm.status === 'cancelled'}
+                    className="bg-[#4a3a35] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#322521] disabled:bg-stone-300 cursor-pointer"
+                  >
+                    {receiptBusy ? 'מפיקה קבלה...' : 'שולם והפקת קבלה'}
+                  </button>
+                  {receiptResult && receiptResult.bookingId === editForm.id && (
+                    <p className="text-xs text-[#5c4a45]" data-testid="receipt-result">
+                      {receiptResult.message}{' '}
+                      {receiptResult.url && (
+                        <a href={receiptResult.url} target="_blank" rel="noreferrer" className="underline font-bold">
+                          פתיחת הקבלה
+                        </a>
+                      )}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">

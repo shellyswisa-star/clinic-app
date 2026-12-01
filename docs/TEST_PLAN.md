@@ -114,6 +114,16 @@ npm run test:ci        # כמו ב-CI
 7. `supabase/revoke-phone-lookup-anon.sql` — אחרי OTP חי: ביטול `get_bookings_by_phone` ל־anon
 8. `supabase/personal-area-cancel.sql` — ביטול מועד שמור (reserved) / בקשת ביטול למועד ששולם (paid) מהאזור האישי
 9. `supabase/admin-only.sql` — **חובה אחרי OTP**: רק מנהלת (אימייל ב-`admin_users`) מנהלת הזמנות; לקוח מחובר ב-OTP נחשב כמו אורח. לפני ההרצה להחליף את האימייל בסקריפט. בדיקה: `select public.is_admin();` → `true` כשמחוברים כמנהלת.
+10. `supabase/receipts.sql` — טבלת `receipts` (קבלות Sumit), עמודות `paid_at` / `payment_method` ב-`bookings`. לא לפרוס לפרודקשן לפני בדיקה בחשבון הבדיקה של Sumit.
+
+### קבלות Sumit — בדיקות לפני פרודקשן
+- [ ] `SUMIT_COMPANY_ID`, `SUMIT_API_KEY` (Sensitive), `SUPABASE_SERVICE_ROLE_KEY` (Sensitive) ב-Vercel, Production.
+- [ ] אימות שדה `Status` בתשובת Sumit (הקוד מניח `0` = הצלחה) וצורת `Payments` מול חשבון בדיקה.
+- [ ] בדיקה ב-Preview: `/api/issue-receipt` מגיע לפונקציה ולא נכתב מחדש ל-`index.html` (בגלל ה-rewrite ב-`vercel.json`).
+- [ ] הפקת קבלה לביט / העברה / אשראי, עם ובלי אימייל; לחיצה כפולה לא מפיקה שתי קבלות.
+- [ ] סדרה של 4 תאריכים → קבלה אחת על הסכום המלא.
+- [ ] כשל מול Sumit → הקבלה מסומנת `failed` וההזמנה לא מסומנת שולמה.
+- [ ] לקוחה שאימתה OTP (לא מנהלת) מקבלת 403 מ-`/api/issue-receipt`.
 
 ### הפעלת OTP בסופבייס
 1. Authentication → Providers → **Phone** → Enable
