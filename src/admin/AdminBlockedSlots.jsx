@@ -141,7 +141,7 @@ export default function AdminBlockedSlots({ onNotice, onError }) {
             className="p-3 border border-[#cbd5e1] rounded-xl text-sm bg-white"
           >
             <option value="morning">בוקר</option>
-            <option value="afternoon">אחה״צ</option>
+            <option value="afternoon">14:00–20:00</option>
             <option value="full-day">יום מלא</option>
           </select>
 

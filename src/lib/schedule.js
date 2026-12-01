@@ -15,7 +15,7 @@ export const SHIFT_WINDOWS = {
   },
   afternoon: {
     id: 'afternoon',
-    label: '14:00 - 20:00 (אחה״צ)',
+    label: '14:00 - 20:00',
     short: '14:00–20:00',
   },
   'full-day': {

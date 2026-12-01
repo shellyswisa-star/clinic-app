@@ -14,7 +14,7 @@ export const DAY_NAMES = ['יום ראשון', 'יום שני', 'יום שליש
 
 export const SHIFT_LABELS = {
   morning: 'בוקר',
-  afternoon: 'אחה״צ',
+  afternoon: '14:00–20:00',
   'full-day': 'יום מלא',
 };
 

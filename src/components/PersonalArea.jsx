@@ -253,7 +253,7 @@ export default function PersonalArea({ onBack }) {
               </h1>
               <p className="text-xs text-[#8c746c] leading-relaxed">
                 {phase === 'phone' &&
-                  'הזינו את מספר הטלפון שבו בוצעה ההזמנה — יישלח אליכם קוד לאימות.'}
+                  'יש להקליד מספר טלפון'}
                 {phase === 'code' &&
                   `הזינו את הקוד שנשלח ב־SMS למספר ${displayPhone}.`}
                 {phase === 'done' &&
@@ -453,7 +453,7 @@ export default function PersonalArea({ onBack }) {
             )}
 
             <p className="text-[11px] text-[#8c746c] text-right leading-relaxed">
-              שינוי מועד — פנו בוואטסאפ או דרך המנהלת. מועד ששולם נשלח לביטול בבקשה, והמנהלת מאשרת.
+              לשינוי או ביטול מועד יש לפנות בוואטסאפ
             </p>
           </div>
         </div>

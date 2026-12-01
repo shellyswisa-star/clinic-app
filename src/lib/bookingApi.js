@@ -33,7 +33,7 @@ export function mapBookingError(error) {
     return 'המועד הזה חסום ביומן. שנו תאריך/משמרת, או הסירו את החסימה בלשונית «חסימת משמרות».';
   }
   if (raw.includes('invalid_shift')) {
-    return 'בחרו משמרת תקינה: בוקר, אחה״צ או יום מלא.';
+    return 'בחרו משמרת תקינה: בוקר, 14:00–20:00 או יום מלא.';
   }
   if (/unauthorized_invalid_api_key|invalid.?api.?key|no api key/.test(raw)) {
     return 'חיבור למערכת נכשל. נסו לרענן את העמוד. אם זה נמשך — פנו למנהלת הקליניקה.';

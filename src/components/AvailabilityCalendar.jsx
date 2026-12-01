@@ -155,7 +155,7 @@ export default function AvailabilityCalendar({
                         shift.id === 'morning'
                           ? 'בוקר'
                           : shift.id === 'afternoon'
-                            ? 'אחה״צ'
+                            ? '14–20'
                             : 'יום מלא';
 
                       return (
@@ -195,7 +195,7 @@ export default function AvailabilityCalendar({
       </div>
 
       <p className="text-[11px] text-[#8c746c] text-right">
-        הקליניקה פתוחה בימים א׳–ה׳. לחצו על משמרת פנויה ביומן כדי לבחור אותה.
+        הקליניקה פתוחה בימים א׳–ה׳.
         {highlightDates?.length > 1
           ? ' במפגש שבועי מסומנים כל 4 המועדים בסדרה, ומשמרת נחשבת תפוסה אם אחד מהם תפוס.'
           : ''}

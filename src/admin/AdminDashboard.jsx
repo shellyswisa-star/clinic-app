@@ -795,7 +795,7 @@ export default function AdminDashboard({ session, onLogout }) {
                       className="w-full p-3 border border-[#cbd5e1] rounded-xl text-sm bg-white"
                     >
                       <option value="morning">בוקר</option>
-                      <option value="afternoon">אחה״צ</option>
+                      <option value="afternoon">14:00–20:00</option>
                       <option value="full-day">יום מלא</option>
                     </select>
                   </label>
@@ -853,7 +853,7 @@ export default function AdminDashboard({ session, onLogout }) {
                     disabled={receiptBusy || editForm.status === 'cancelled'}
                     className="bg-[#4a3a35] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#322521] disabled:bg-stone-300 cursor-pointer"
                   >
-                    {receiptBusy ? 'מפיקה קבלה...' : 'שולם והפקת קבלה'}
+                    {receiptBusy ? 'מפיקה קבלה...' : 'אישור תשלום והפקת קבלה'}
                   </button>
                   {receiptResult && receiptResult.bookingId === editForm.id && (
                     <p className="text-xs text-[#5c4a45]" data-testid="receipt-result">

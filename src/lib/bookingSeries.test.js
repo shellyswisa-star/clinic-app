@@ -19,7 +19,7 @@ describe('buildSeriesLabel', () => {
     expect(label).toContain('השכרה חודשית קבועה');
     expect(label).toContain('יום ראשון');
     expect(label).toContain('יום שלישי');
-    expect(label).toContain('אחה״צ');
+    expect(label).toContain('14:00–20:00');
     expect(label).toContain('6 חודשים');
     expect(label).toContain('3 מועדים');
   });
