@@ -77,7 +77,7 @@ test.describe('Regression guards', () => {
 
     const submit = page.getByRole('button', { name: /אישור ושריון מקום/ });
     await Promise.all([
-      page.getByText('תשלום מאובטח').waitFor({ state: 'visible', timeout: 15_000 }),
+      page.getByText('המקום שוריין').waitFor({ state: 'visible', timeout: 15_000 }),
       submit.click(),
     ]);
 
@@ -101,6 +101,6 @@ test.describe('Regression guards', () => {
     await expect(page.getByText('פרטי המזמין/ה')).toBeVisible();
     await page.getByRole('button', { name: 'חזרה' }).click();
     await expect(page.getByTestId('availability-calendar')).toBeVisible();
-    await expect(page.getByText('תשלום מאובטח')).toHaveCount(0);
+    await expect(page.getByText('המקום שוריין')).toHaveCount(0);
   });
 });

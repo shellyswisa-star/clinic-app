@@ -115,6 +115,7 @@ npm run test:ci        # כמו ב-CI
 8. `supabase/personal-area-cancel.sql` — ביטול מועד שמור (reserved) / בקשת ביטול למועד ששולם (paid) מהאזור האישי
 9. `supabase/admin-only.sql` — **חובה אחרי OTP**: רק מנהלת (אימייל ב-`admin_users`) מנהלת הזמנות; לקוח מחובר ב-OTP נחשב כמו אורח. לפני ההרצה להחליף את האימייל בסקריפט. בדיקה: `select public.is_admin();` → `true` כשמחוברים כמנהלת.
 10. `supabase/receipts.sql` — טבלת `receipts` (קבלות Sumit), עמודות `paid_at` / `payment_method` ב-`bookings`. לא לפרוס לפרודקשן לפני בדיקה בחשבון הבדיקה של Sumit.
+11. `supabase/stop-public-mark-paid.sql` — אורח לא מסמן הזמנה כשולמה (אחרי הסרת מסך התשלום המדומה)
 
 ### קבלות Sumit — בדיקות לפני פרודקשן
 - [ ] `SUMIT_COMPANY_ID`, `SUMIT_API_KEY` (Sensitive), `SUPABASE_SERVICE_ROLE_KEY` (Sensitive) ב-Vercel, Production.

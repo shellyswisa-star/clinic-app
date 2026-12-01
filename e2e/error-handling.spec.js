@@ -95,7 +95,7 @@ test.describe('Error handling edge cases', () => {
     const alert = page.getByTestId('booking-action-error');
     await expect(alert).toBeVisible({ timeout: 15_000 });
     await expect(alert).toContainText(/תפוסה|הזמנה פעילה|משמרת/);
-    await expect(page.getByText('תשלום מאובטח')).toHaveCount(0);
+    await expect(page.getByText('המקום שוריין')).toHaveCount(0);
   });
 
   test('public reserve shows Hebrew error when API key is invalid', async ({ page }) => {

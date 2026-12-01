@@ -39,12 +39,11 @@ export default function ClinicBookingApp() {
   const [monthlyStartDate, setMonthlyStartDate] = useState('');
   const [monthlyMonths, setMonthlyMonths] = useState(1);
   const [dateErrorMsg, setDateErrorMsg] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('credit');
   const [currentBookingId, setCurrentBookingId] = useState(null);
   const [currentBookingIds, setCurrentBookingIds] = useState([]);
-  // 0 = נחיתה, 1 = מסלולים, 2 = מועד, 3 = פרטים, 4 = תשלום, 5 = הצלחה, 6 = אזור אישי
+  // 0 = נחיתה, 1 = מסלולים, 2 = מועד, 3 = פרטים, 4 = שריון והוראות תשלום, 6 = אזור אישי
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState({ name: '', phone: '', profession: '', cardNumber: '', expiry: '', cvv: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', profession: '' });
   
   const [formErrors, setFormErrors] = useState({});
   const [actionError, setActionError] = useState('');
@@ -70,15 +69,20 @@ export default function ClinicBookingApp() {
   }, [plans, selectedPlan]);
 
   const handleCancelCurrentBooking = async () => {
-    if (!currentBookingId) return;
+    const ids = currentBookingIds.length
+      ? currentBookingIds
+      : currentBookingId
+        ? [currentBookingId]
+        : [];
+    if (!ids.length) return;
 
-    const id = currentBookingId;
+    setCurrentBookingIds([]);
     setCurrentBookingId(null);
 
     const { data: deleted, error: deleteError } = await supabase
       .from('bookings')
       .delete()
-      .eq('id', id)
+      .in('id', ids)
       .select();
 
     // בלי מדיניות DELETE, סופבייס מחזיר הצלחה בלי למחוק שורה
@@ -86,7 +90,7 @@ export default function ClinicBookingApp() {
       const { data: updated, error: updateError } = await supabase
         .from('bookings')
         .update({ status: 'cancelled' })
-        .eq('id', id)
+        .in('id', ids)
         .select();
 
       if (updateError || !updated?.length) {
@@ -269,37 +273,6 @@ export default function ClinicBookingApp() {
     } catch (err) {
       console.error('❌ שגיאה בשמירה:', err.message);
       setActionError(err.message || 'שגיאה בשמירת ההזמנה');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handlePaymentSuccess = async (e) => {
-    e.preventDefault();
-    setActionError('');
-    if (!canStartSave({ isSaving })) return;
-    setIsSaving(true);
-
-    try {
-      const ids = currentBookingIds.length ? currentBookingIds : currentBookingId ? [currentBookingId] : [];
-      if (ids.length) {
-        const { error: bookingError } = await supabase
-          .from('bookings')
-          .update({ status: 'paid' })
-          .in('id', ids);
-        if (bookingError) throw bookingError;
-
-        const { error: orderError } = await supabase
-          .from('orders')
-          .update({ status: 'paid' })
-          .eq('customer_name', formData.name);
-        if (orderError) throw orderError;
-      }
-      setActionError('');
-      setStep(5);
-    } catch (err) {
-      console.error('❌ שגיאה בעדכון תשלום:', err);
-      setActionError(mapBookingError(err) || 'עדכון התשלום נכשל. נסו שוב.');
     } finally {
       setIsSaving(false);
     }
@@ -898,15 +871,15 @@ export default function ClinicBookingApp() {
                 disabled={isSaving}
                 className="w-full bg-[#8c5e47] text-[#faf4eb] py-3.5 rounded-xl font-bold text-sm hover:bg-[#724a35] transition-all shadow-md mt-3 cursor-pointer disabled:bg-stone-300"
               >
-                {isSaving ? 'שומר במערכת...' : 'אישור ושריון מקום – המשך לתשלום ←'}
+                {isSaving ? 'שומר במערכת...' : 'אישור ושריון מקום'}
               </button>
             </form>
           )}
 
-          {/* שלב 4: מסך התשלום המאובטח */}
+          {/* שלב 4: המקום שוריין. התשלום מאושר אחר כך בדשבורד, לא מהדפדפן. */}
           {step === 4 && (
-            <form onSubmit={handlePaymentSuccess} className="space-y-4 text-right">
-              <button 
+            <div className="space-y-4 text-right" data-testid="hold-confirmed">
+              <button
                 type="button"
                 onClick={async () => {
                   await handleCancelCurrentBooking();
@@ -918,108 +891,45 @@ export default function ClinicBookingApp() {
               </button>
 
               <div>
-                <h2 className="text-xl font-bold text-[#5c4a45] title-handwritten tracking-wide">תשלום מאובטח</h2>
-                <p className="text-xs text-[#8c746c]">המקום שוריין. השלימו את התשלום להנפקת קבלה</p>
-              </div>
-
-              {actionError && (
-                <AlertBanner tone="error" testId="booking-action-error">
-                  {actionError}
-                </AlertBanner>
-              )}
-
-              <div className="space-y-3">
-                <label className="block text-xs font-bold text-[#5c4a45]">בחרו אמצעי תשלום:</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'credit', label: '💳 אשראי' },
-                    { id: 'bit', label: '📲 Bit' },
-                    { id: 'bank', label: '🏦 העברה' }
-                  ].map((method) => (
-                    <button
-                      key={method.id}
-                      type="button"
-                      onClick={() => setPaymentMethod(method.id)}
-                      className={`p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                        paymentMethod === method.id 
-                          ? 'border-[#8c5e47] bg-[#8c5e47] text-white shadow-sm' 
-                          : 'border-[#ebdcc4] bg-[#fcfaf4] hover:bg-[#f6ebd9] text-[#5c4a45]'
-                      }`}
-                    >
-                      {method.label}
-                    </button>
-                  ))}
-                </div>
-
-                {paymentMethod === 'credit' && (
-                  <div className="space-y-2.5 bg-[#fcfaf4] p-3.5 rounded-xl border border-[#ebdcc4]">
-                    <input 
-                      type="text" 
-                      required
-                      placeholder="מספר כרטיס אשראי *" 
-                      value={formData.cardNumber}
-                      onChange={(e) => setFormData({...formData, cardNumber: e.target.value})}
-                      className="w-full p-2.5 border border-[#cbd5e1] rounded-lg text-xs bg-white text-[#4a3e3d]" 
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input 
-                        type="text" 
-                        required
-                        placeholder="תוקף (MM/YY) *" 
-                        value={formData.expiry}
-                        onChange={(e) => setFormData({...formData, expiry: e.target.value})}
-                        className="p-2.5 border border-[#cbd5e1] rounded-lg text-xs bg-white text-[#4a3e3d]" 
-                      />
-                      <input 
-                        type="text" 
-                        required
-                        placeholder="CVV *" 
-                        value={formData.cvv}
-                        onChange={(e) => setFormData({...formData, cvv: e.target.value})}
-                        className="p-2.5 border border-[#cbd5e1] rounded-lg text-xs bg-white text-[#4a3e3d]" 
-                      />
-                    </div>
-                  </div>
-                )}
+                <h2 className="text-xl font-bold text-[#5c4a45] title-handwritten tracking-wide">המקום שוריין</h2>
+                <p className="text-xs text-[#8c746c] leading-relaxed">
+                  התשלום בהעברה או בביט. לפרטים יש לפנות בוואטסאפ. הקבלה נשלחת לאחר אישור התשלום.
+                </p>
               </div>
 
               <div className="bg-[#f5ebe0] p-3 rounded-xl border border-[#ebdcc4] flex justify-between items-center text-xs text-[#5c4a45] font-bold">
-                <span>לתשלום כעת:</span>
+                <span>סכום לתשלום:</span>
                 <span className="text-sm text-[#8c5e47]">{calculateTotalPrice().toLocaleString()} ₪</span>
               </div>
 
-              <button 
-                type="submit"
-                disabled={isSaving}
-                className="w-full bg-[#8c5e47] text-[#faf4eb] py-3.5 rounded-xl font-bold text-sm hover:bg-[#724a35] transition-all shadow-md mt-2 cursor-pointer disabled:bg-stone-300"
-              >
-                {isSaving ? 'מעבד תשלום...' : `אישור תשלום בסך ${calculateTotalPrice().toLocaleString()} ₪ 🔒`}
-              </button>
-            </form>
-          )}
+              {(() => {
+                const phoneDigits = String(CLINIC_INFO.whatsappPhone || '').replace(/\D/g, '');
+                if (!phoneDigits) return null;
+                const text = `היי, שריינתי מקום בשורשים על סך ${calculateTotalPrice().toLocaleString()} ₪. אשמח לפרטי תשלום.`;
+                return (
+                  <a
+                    href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(text)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block w-full text-center bg-[#8c5e47] text-[#faf4eb] py-3.5 rounded-xl font-bold text-sm hover:bg-[#724a35] transition-all shadow-md"
+                  >
+                    פנייה בוואטסאפ לפרטי תשלום
+                  </a>
+                );
+              })()}
 
-          {/* שלב 5: מסך אישור הצלחה */}
-          {step === 5 && (
-            <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 bg-[#f4ebd9] text-[#8c5e47] rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-sm">
-                ✓
-              </div>
-              <h2 className="text-2xl font-bold text-[#5c4a45] title-handwritten">ההזמנה והתשלום נקלטו בהצלחה!</h2>
-              <p className="text-xs text-stone-600 max-w-xs mx-auto leading-relaxed">
-                תודה <strong>{formData.name}</strong>, אישור ההזמנה וקבלה על סך <strong>{calculateTotalPrice().toLocaleString()} ₪</strong> נשלחו אלייך. יומן הקליניקה סונכרן אוטומטית מול מסד הנתונים.
-              </p>
-
-              <button 
+              <button
+                type="button"
                 onClick={() => {
-                  setStep(1);
+                  setStep(0);
                   setSelectedPlan(null);
                   setSelectedDate('');
                   setSelectedShift('');
-                  setFormData({ name: '', phone: '', profession: '', cardNumber: '', expiry: '', cvv: '' });
+                  setFormData({ name: '', phone: '', profession: '' });
                 }}
-                className="bg-[#4a3a35] text-[#fbf8f3] px-8 py-3 rounded-xl font-semibold text-xs hover:bg-[#322521] transition-all shadow-md mt-2 cursor-pointer"
+                className="w-full bg-white border border-[#ebdcc4] text-[#5c4a45] py-3 rounded-xl font-bold text-sm hover:bg-[#f6ebd9] cursor-pointer"
               >
-                חזרה לעמוד הראשי
+                סיום
               </button>
             </div>
           )}
