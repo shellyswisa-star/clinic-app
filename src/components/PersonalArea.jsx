@@ -7,6 +7,7 @@ import { normalizePhoneDigits, toE164Israel } from '../lib/phone';
 import { formatDateHe } from '../lib/schedule';
 import { validateBookingForm } from '../lib/bookingRules';
 import AlertBanner from './AlertBanner.jsx';
+import { CANCEL_REQUEST_NOTE, getCustomerCancelAction } from '../lib/personalBookings';
 
 const STATUS_LABELS = {
   reserved: 'שריון זמני',
@@ -55,8 +56,44 @@ async function loadMyBookings() {
   return { data, error: null };
 }
 
+function mapCancelError(err) {
+  const msg = String(err?.message || '');
+  if (/already_cancelled/.test(msg)) return 'המועד כבר בוטל.';
+  if (/booking_not_found|not_authenticated/.test(msg)) {
+    return 'לא נמצאה הזמנה לביטול. רעננו את העמוד ונסו שוב.';
+  }
+  if (/cannot_cancel/.test(msg)) return 'לא ניתן לבטל את המועד הזה מכאן. פנו למנהלת.';
+  return 'הביטול לא נשלח. נסו שוב או פנו למנהלת.';
+}
+
+/** כפתור ביטול / בקשת ביטול לפי מצב ההזמנה */
+function CancelControl({ booking, busy, onAction, compact = false }) {
+  const action = getCustomerCancelAction(booking);
+  if (!action) return null;
+
+  if (action === 'pending') {
+    return (
+      <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        בקשת ביטול ממתינה
+      </span>
+    );
+  }
+
+  const label = action === 'cancel' ? 'ביטול מועד' : 'בקשת ביטול';
+  return (
+    <button
+      type="button"
+      onClick={onAction}
+      disabled={busy}
+      className={`${compact ? 'text-[11px]' : 'text-xs'} font-bold text-red-700 hover:underline disabled:text-stone-400 cursor-pointer`}
+    >
+      {busy ? 'שולחים...' : label}
+    </button>
+  );
+}
+
 /**
- * אזור אישי — כניסה עם קוד SMS (Supabase Phone OTP), צפייה בהזמנות בלבד.
+ * אזור אישי — כניסה עם קוד SMS (Supabase Phone OTP), צפייה בהזמנות וביטול מועד.
  */
 export default function PersonalArea({ onBack }) {
   const [phase, setPhase] = useState('phone'); // phone | code | done
@@ -67,6 +104,7 @@ export default function PersonalArea({ onBack }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [bookings, setBookings] = useState(null);
+  const [cancelingId, setCancelingId] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
   const [displayPhone, setDisplayPhone] = useState('');
 
@@ -149,6 +187,36 @@ export default function PersonalArea({ onBack }) {
       setError(mapPersonalOtpError(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCancelOrRequest = async (booking) => {
+    const action = getCustomerCancelAction(booking);
+    if (action !== 'cancel' && action !== 'request') return;
+
+    const msg =
+      action === 'cancel'
+        ? `לבטל את המועד ${formatDateHe(booking.selected_date) || booking.selected_date}?`
+        : `לשלוח בקשת ביטול למועד ${formatDateHe(booking.selected_date) || booking.selected_date}? המנהלת תאשר ותחזור אלייך.`;
+    if (!window.confirm(msg)) return;
+
+    setError('');
+    setNotice('');
+    setCancelingId(booking.id);
+    try {
+      const { error: rpcError } = await supabase.rpc('request_my_booking_cancel', {
+        p_booking_id: booking.id,
+      });
+      if (rpcError) throw rpcError;
+
+      const { data, error: fetchError } = await loadMyBookings();
+      if (fetchError) throw fetchError;
+      setBookings(data || []);
+      setNotice(action === 'cancel' ? 'המועד בוטל.' : CANCEL_REQUEST_NOTE);
+    } catch (err) {
+      setError(mapCancelError(err));
+    } finally {
+      setCancelingId(null);
     }
   };
 
@@ -331,6 +399,14 @@ export default function PersonalArea({ onBack }) {
                         )}
                       </div>
 
+                      {!isSeries && (
+                        <CancelControl
+                          booking={primary}
+                          busy={cancelingId === primary.id}
+                          onAction={() => handleCancelOrRequest(primary)}
+                        />
+                      )}
+
                       {isSeries && (
                         <button
                           type="button"
@@ -355,8 +431,16 @@ export default function PersonalArea({ onBack }) {
                                 {' · '}
                                 {SHIFT_LABELS[m.selected_shift] || m.selected_shift}
                               </span>
-                              <span className="text-[#8c746c]">
-                                {STATUS_LABELS[m.status] || m.status}
+                              <span className="flex items-center gap-2">
+                                <span className="text-[#8c746c]">
+                                  {STATUS_LABELS[m.status] || m.status}
+                                </span>
+                                <CancelControl
+                                  compact
+                                  booking={m}
+                                  busy={cancelingId === m.id}
+                                  onAction={() => handleCancelOrRequest(m)}
+                                />
                               </span>
                             </li>
                           ))}
@@ -369,7 +453,7 @@ export default function PersonalArea({ onBack }) {
             )}
 
             <p className="text-[11px] text-[#8c746c] text-right leading-relaxed">
-              לשינוי או ביטול מועד — פנו בוואטסאפ או דרך המנהלת. כאן מוצגת צפייה בלבד.
+              שינוי מועד — פנו בוואטסאפ או דרך המנהלת. מועד ששולם נשלח לביטול בבקשה, והמנהלת מאשרת.
             </p>
           </div>
         </div>

@@ -110,6 +110,7 @@ npm run test:ci        # כמו ב-CI
 5. `supabase/personal-area-lookup.sql` — חיפוש אזור אישי לפי טלפון (legacy)
 6. `supabase/personal-area-otp.sql` — `get_my_bookings()` אחרי Phone OTP
 7. `supabase/revoke-phone-lookup-anon.sql` — אחרי OTP חי: ביטול `get_bookings_by_phone` ל־anon
+8. `supabase/personal-area-cancel.sql` — ביטול מועד שמור (reserved) / בקשת ביטול למועד ששולם (paid) מהאזור האישי
 
 ### הפעלת OTP בסופבייס
 1. Authentication → Providers → **Phone** → Enable

@@ -829,6 +829,11 @@ export default function AdminDashboard({ session, onLogout }) {
                                 }`}>
                                   {STATUS_LABELS[booking.status] || booking.status}
                                 </span>
+                                {booking.cancel_requested_at && booking.status !== 'cancelled' && (
+                                  <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-800">
+                                    בקשת ביטול מהלקוחה
+                                  </span>
+                                )}
                                 {row.isSeries && (
                                   <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#f5ebe0] text-[#8c5e47]">
                                     סדרה · {summary.activeCount}/{summary.total} מועדים
