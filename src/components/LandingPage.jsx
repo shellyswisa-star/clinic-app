@@ -104,7 +104,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
             קליניקה נעימה בשקט של אביאל
           </p>
           <p className="mt-3 text-sm sm:text-base text-[#ebded5] leading-relaxed max-w-lg font-light tracking-wide">
-            שקט * נשימה * חיבור
+            שקט · נשימה · חיבור
           </p>
           <div className="mt-8">
             <CtaGroup onStartBooking={onStartBooking} whatsappUrl={whatsappUrl} />
