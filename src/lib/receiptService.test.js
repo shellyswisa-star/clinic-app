@@ -32,6 +32,17 @@ describe('issueReceipt — single booking', () => {
     expect(deps.markPaid).toHaveBeenCalledWith(['b1'], { paidAt: '2026-12-01', paymentMethod: 'bit' });
   });
 
+  it('sends a draft to Sumit when draft mode is on, and a final document otherwise', async () => {
+    const live = makeDeps();
+    await issueReceipt({ bookingId: 'b1', paymentMethod: 'bit', paidAt: '2026-12-01' }, live);
+    expect(live.createSumitDocument.mock.calls[0][0].Details.IsDraft).toBeUndefined();
+
+    const draftDeps = makeDeps();
+    draftDeps.config = { ...draftDeps.config, draft: true };
+    await issueReceipt({ bookingId: 'b1', paymentMethod: 'bit', paidAt: '2026-12-01' }, draftDeps);
+    expect(draftDeps.createSumitDocument.mock.calls[0][0].Details.IsDraft).toBe(true);
+  });
+
   it('returns the existing receipt without calling Sumit when already issued', async () => {
     const existing = { sumit_document_id: '111', document_url: 'x' };
     const deps = makeDeps({ deps: { claimReceipt: vi.fn(async () => ({ status: 'issued', receipt: existing })) } });

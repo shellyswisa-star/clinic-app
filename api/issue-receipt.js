@@ -155,7 +155,8 @@ export default async function handler(req, res) {
         customerEmail: body.customerEmail || null,
         reference: body.reference || null,
       },
-      makeDeps(admin, { companyId, apiKey }),
+      // SUMIT_DRAFT_MODE=true — הפקת טיוטות בלבד (לבדיקות, בלי מסמך רשמי)
+      makeDeps(admin, { companyId, apiKey, draft: process.env.SUMIT_DRAFT_MODE === 'true' }),
     );
     return res.status(200).json({
       ok: true,

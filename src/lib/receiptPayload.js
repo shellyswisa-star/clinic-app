@@ -86,6 +86,7 @@ export function buildPaymentEntry({ method, amount, paidAt, reference }) {
  * @param {string} p.externalReference — למעקב בלבד, לא מנגנון אידמפוטנטיות
  * @param {boolean} [p.vatIncluded=true]
  * @param {number} [p.vatRate]         — 0 לעוסק פטור (ברירת מחדל לפי VAT_EXEMPT_DEALER)
+ * @param {boolean} [p.isDraft=false]  — טיוטה לבדיקות (משתנה סביבה SUMIT_DRAFT_MODE)
  */
 export function buildReceiptPayload({
   companyId,
@@ -100,6 +101,7 @@ export function buildReceiptPayload({
   externalReference,
   vatIncluded = true,
   vatRate = VAT_EXEMPT_DEALER ? 0 : undefined,
+  isDraft = false,
 }) {
   const total = round2(amount);
   const email = customerEmail ? String(customerEmail).trim() : '';
@@ -116,6 +118,8 @@ export function buildReceiptPayload({
     Date: paidAt,
     Description: description,
     ExternalReference: externalReference,
+    // טיוטה לבדיקות: לא מקבלת מספר מסמך רשמי ולא נשלחת במייל
+    ...(isDraft ? { IsDraft: true } : {}),
     ...(email
       ? { SendByEmail: { EmailAddress: email, Original: true, SendAsPaymentRequest: false } }
       : {}),

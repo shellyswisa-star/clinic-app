@@ -91,6 +91,7 @@ export async function issueReceipt(input, deps) {
     reference,
     description: formatDates(active) || 'השכרת מרחב',
     externalReference: `booking:${primary.id}`,
+    isDraft: Boolean(deps.config.draft),
   });
 
   let doc;

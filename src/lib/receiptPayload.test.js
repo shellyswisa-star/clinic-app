@@ -68,6 +68,14 @@ describe('buildReceiptPayload', () => {
     expect(p.Details.Customer.EmailAddress).toBe('sara@example.com');
   });
 
+  it('marks the document as draft only when requested', () => {
+    const live = buildReceiptPayload({ ...base, paymentMethod: 'bit' });
+    expect(live.Details.IsDraft).toBeUndefined();
+
+    const draft = buildReceiptPayload({ ...base, paymentMethod: 'bit', isDraft: true });
+    expect(draft.Details.IsDraft).toBe(true);
+  });
+
   it('rounds amounts to 2 decimals', () => {
     const p = buildReceiptPayload({ ...base, amount: 299.999, paymentMethod: 'bit' });
     expect(p.Items[0].TotalPrice).toBe(300);
