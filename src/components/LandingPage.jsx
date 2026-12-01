@@ -52,7 +52,7 @@ function CtaGroup({ onStartBooking, whatsappUrl, stacked = false }) {
 }
 
 /**
- * עמוד נחיתה לפני בחירת מסלול — מותג, מרחב, למי מתאים, פרטים מעשיים.
+ * עמוד נחיתה לפני בחירת מסלול — מותג, מרחב, למי מתאים, פרטים נוספים.
  */
 export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
   const phoneDigits = String(CLINIC_INFO.whatsappPhone || '').replace(/\D/g, '');
@@ -103,9 +103,8 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
           <p className="text-2xl sm:text-3xl font-extrabold text-white leading-snug max-w-xl">
             קליניקה נעימה בשקט של אביאל
           </p>
-          <p className="mt-3 text-sm sm:text-base text-[#ebded5] leading-relaxed max-w-lg font-light">
-            חדר טיפולים עם מיטה, וסלון ומטבח משותפים שמאובזרים עד הפרט הקטן
-            והופכים את המקום למרחב טיפולי נגיש ומזמין.
+          <p className="mt-3 text-sm sm:text-base text-[#ebded5] leading-relaxed max-w-lg font-light tracking-wide">
+            שקט * נשימה * חיבור
           </p>
           <div className="mt-8">
             <CtaGroup onStartBooking={onStartBooking} whatsappUrl={whatsappUrl} />
@@ -117,8 +116,8 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
       <main className="max-w-2xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-14">
         <Section title="מה כולל המרחב" delayClass="landing-section-d1">
           <p>
-            מטבח מצויד וסלון משותף — ספה זוגית וכורסת מטפל/ת. חדר טיפול נפרד עם מיטת טיפול
-            ו/או שולחן עבודה. חדר רחצה עם מקלחת.
+            מטבח סלון - ספה זוגית וכורסת מטפל/ת. חדר טיפולים נפרד עם מיטת טיפולים ושולחן עבודה.
+            חדר רחצה עם מקלחת.
           </p>
           <p>האווירה שקטה ונעימה, מתאימה לעבודה רצופה לאורך היום.</p>
         </Section>
@@ -131,7 +130,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
           </p>
         </Section>
 
-        <Section title="פרטים מעשיים" delayClass="landing-section-d3">
+        <Section title="פרטים נוספים" delayClass="landing-section-d3">
           <ul className="space-y-2 list-none">
             <li className="flex gap-2">
               <span className="text-[#8c5e47] font-bold" aria-hidden="true">
@@ -158,7 +157,7 @@ export default function LandingPage({ onStartBooking, onOpenPersonalArea }) {
 
         <div className="landing-section landing-section-d3 pt-4 border-t border-[#e8dfd3] space-y-4">
           <p className="text-sm text-[#735e58] text-right leading-relaxed">
-            מוכנים לשריין משמרת? בחרו מסלול — או כתבו בוואטסאפ אם יש שאלה לפני כן.
+            מוכנים לשריין משמרת? בחרו מסלול — או כתבו לנו בוואטסאפ
           </p>
           <CtaGroup onStartBooking={onStartBooking} whatsappUrl={whatsappUrl} stacked />
         </div>
