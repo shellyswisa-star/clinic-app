@@ -422,7 +422,11 @@ export default function AdminDashboard({ session, onLogout }) {
       setReceiptResult({
         bookingId,
         message: json.alreadyIssued
-          ? 'קבלה כבר הופקה למועד הזה.'
+          ? `כבר הופקה קבלה למועד הזה (${PAYMENT_METHOD_LABELS[json.paymentMethod] || 'אמצעי תשלום אחר'}). לא הופקה קבלה נוספת${
+              json.paymentMethod && json.paymentMethod !== receiptMethod
+                ? ', ושינוי אמצעי התשלום לא יוצר קבלה חדשה.'
+                : '.'
+            }`
           : receiptEmail.trim()
             ? 'הקבלה הופקה ונשלחה למייל.'
             : 'הקבלה הופקה. אפשר לשלוח את הקישור ידנית.',

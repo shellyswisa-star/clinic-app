@@ -161,6 +161,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       alreadyIssued: result.alreadyIssued,
+      paymentMethod: result.receipt.payment_method,
       documentId: result.receipt.sumit_document_id,
       documentUrl: result.receipt.document_url,
     });
