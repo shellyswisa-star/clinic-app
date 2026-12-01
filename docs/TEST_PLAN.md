@@ -113,6 +113,7 @@ npm run test:ci        # כמו ב-CI
 6. `supabase/personal-area-otp.sql` — `get_my_bookings()` אחרי Phone OTP
 7. `supabase/revoke-phone-lookup-anon.sql` — אחרי OTP חי: ביטול `get_bookings_by_phone` ל־anon
 8. `supabase/personal-area-cancel.sql` — ביטול מועד שמור (reserved) / בקשת ביטול למועד ששולם (paid) מהאזור האישי
+9. `supabase/admin-only.sql` — **חובה אחרי OTP**: רק מנהלת (אימייל ב-`admin_users`) מנהלת הזמנות; לקוח מחובר ב-OTP נחשב כמו אורח. לפני ההרצה להחליף את האימייל בסקריפט. בדיקה: `select public.is_admin();` → `true` כשמחוברים כמנהלת.
 
 ### הפעלת OTP בסופבייס
 1. Authentication → Providers → **Phone** → Enable

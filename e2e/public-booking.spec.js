@@ -9,9 +9,9 @@ test.describe('Landing page', () => {
     await expect(page.getByText('קליניקה נעימה בשקט של אביאל')).toBeVisible();
     await expect(page.getByText('מה כולל המרחב')).toBeVisible();
     await expect(page.getByText('למי המרחב מיועד')).toBeVisible();
-    await expect(page.getByTestId('landing-cta-plans')).toBeVisible();
+    await expect(page.getByTestId('landing-cta-plans').first()).toBeVisible();
     await expect(page.getByTestId('landing-cta-personal')).toBeVisible();
-    await expect(page.getByText('בחירת מסלול השכרה')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'בחירת מסלול השכרה' })).toHaveCount(0);
   });
 
   test('opens personal area and completes OTP flow with mocks', async ({ page }) => {

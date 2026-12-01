@@ -331,26 +331,6 @@ export default function ClinicBookingApp() {
     setMonthlyStartDate(dateStr);
   };
 
-  const handleDateSelection = (dateStr) => {
-    setDateErrorMsg('');
-    setSelectedShift('');
-    if (!dateStr) {
-      setSelectedDate('');
-      return;
-    }
-
-    const dateObj = new Date(dateStr);
-    const dayOfWeek = dateObj.getDay();
-
-    if (dayOfWeek === 5 || dayOfWeek === 6) {
-      setDateErrorMsg('הקליניקה פתוחה בימים א\' עד ה\' בלבד. נא לבחור יום חול.');
-      setSelectedDate('');
-      return;
-    }
-
-    setSelectedDate(dateStr);
-  };
-
   const todayStr = new Date().toISOString().split('T')[0];
 
   if (step === 0) {
