@@ -123,13 +123,24 @@ function extractIncoming(body) {
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    const mode = req.query['hub.mode'];
-    const token = req.query['hub.verify_token'];
+    const mode = String(req.query['hub.mode'] || '').trim();
+    const token = String(req.query['hub.verify_token'] || '').trim();
     const challenge = req.query['hub.challenge'];
-    if (mode === 'subscribe' && token && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+    const expected = String(process.env.WHATSAPP_VERIFY_TOKEN || '').trim();
+    if (!expected) {
+      console.error('[whatsapp-webhook] WHATSAPP_VERIFY_TOKEN missing');
+      res.status(500).send('verify_token_not_configured');
+      return;
+    }
+    if (mode === 'subscribe' && token && token === expected) {
       res.status(200).send(challenge);
       return;
     }
+    console.error('[whatsapp-webhook] verify mismatch', {
+      mode,
+      tokenLen: token.length,
+      expectedLen: expected.length,
+    });
     res.status(403).send('Forbidden');
     return;
   }
