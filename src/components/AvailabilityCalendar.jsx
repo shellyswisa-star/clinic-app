@@ -151,12 +151,7 @@ export default function AvailabilityCalendar({
                       const taken = Boolean(isShiftTaken?.(key, shift.id));
                       const selected =
                         isSelectedDay && selectedShift === shift.id;
-                      const shortLabel =
-                        shift.id === 'morning'
-                          ? 'בוקר'
-                          : shift.id === 'afternoon'
-                            ? '14–20'
-                            : 'יום מלא';
+                      const shortLabel = shift.chip;
 
                       return (
                         <button

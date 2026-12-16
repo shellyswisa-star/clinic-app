@@ -12,16 +12,19 @@ export const SHIFT_WINDOWS = {
     id: 'morning',
     label: '08:00 - 14:00 (בוקר)',
     short: '08:00–14:00',
+    chip: '8–14',
   },
   afternoon: {
     id: 'afternoon',
     label: '14:00 - 20:00',
     short: '14:00–20:00',
+    chip: '14–20',
   },
   'full-day': {
     id: 'full-day',
     label: '08:00 - 20:00 (יום מלא)',
     short: '08:00–20:00',
+    chip: 'יום מלא',
   },
 };
 

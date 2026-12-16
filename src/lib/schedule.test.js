@@ -14,6 +14,12 @@ describe('schedule windows', () => {
     expect(SHIFT_WINDOWS.morning.label).toMatch(/08:00/);
     expect(SHIFT_WINDOWS.afternoon.label).toMatch(/14:00/);
   });
+
+  it('shows morning hours on the calendar chip, like afternoon', () => {
+    expect(SHIFT_WINDOWS.morning.chip).toBe('8–14');
+    expect(SHIFT_WINDOWS.afternoon.chip).toBe('14–20');
+    expect(SHIFT_WINDOWS.morning.chip).not.toBe('בוקר');
+  });
 });
 
 describe('getSessionDates', () => {

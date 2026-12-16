@@ -57,7 +57,8 @@ test.describe('All rental plans — schedule & pricing', () => {
     await expect(page.getByTestId('availability-calendar')).toBeVisible();
     const dateIso = nextWeekdayIso(2);
     await pickCalendarShift(page, dateIso, 'morning');
-    await expect(page.getByTestId(`cal-day-${dateIso}`).getByTestId('cal-shift-afternoon')).toBeVisible();
+    await expect(page.getByTestId(`cal-day-${dateIso}`).getByTestId('cal-shift-morning')).toContainText('8–14');
+    await expect(page.getByTestId(`cal-day-${dateIso}`).getByTestId('cal-shift-afternoon')).toContainText('14–20');
     await page.getByRole('button', { name: /המשך לפרטים/ }).click();
     await expect(page.getByText('פרטי המזמין/ה')).toBeVisible();
     await expect(page.getByText('סה"כ לתשלום:').locator('..')).toContainText('360');
